@@ -1,0 +1,13 @@
+name: stay_on
+description: Local Windows remote access watchdog.
+version: 0.1.4+5
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/stayon.png
