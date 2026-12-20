@@ -28,6 +28,7 @@ xcopy build\flutter_assets build\app\data\flutter_assets\ /E /I /Y >nul || exit 
 copy /Y "%WIN%\flutter_windows.dll" build\app\ || exit /b 1
 copy /Y "%WIN%\LICENSE.windows_flutter.md" build\app\ || exit /b 1
 copy /Y "%SDK%\bin\cache\pkg\sky_engine\LICENSE" build\app\LICENSE.flutter.txt || exit /b 1
+copy /Y "..\LICENSE" build\app\LICENSE.StayOn.txt || exit /b 1
 copy /Y "%ENGINE%\windows-x64\icudtl.dat" build\app\data\ || exit /b 1
 call tools\native.cmd || exit /b 1
 cl %FLAGS% /I"%WIN%" native\ui.cpp build\icon.res /Fobuild\ui.obj /Febuild\app\StayOn.exe /link /SUBSYSTEM:WINDOWS "%WIN%\flutter_windows.dll.lib" ole32.lib user32.lib shell32.lib || exit /b 1

@@ -10,3 +10,4 @@ x86_64-w64-mingw32-clang++ "${opts[@]}" native/recovery.cpp build/icon.o -o buil
 x86_64-w64-mingw32-clang++ "${opts[@]}" native/ui.cpp build/icon.o -o build/app/StayOn.exe -I"$B/win" "$B/win/flutter_windows.dll.lib" -lole32
 cp "$B/win/flutter_windows.dll" "$B/win/LICENSE.windows_flutter.md" build/app/
 cp "$B/art/icudtl.dat" build/app/data/
+cp ../LICENSE build/app/LICENSE.StayOn.txt
