@@ -10,6 +10,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/StayOn-0.1.4-Setup-x64.exe"><strong>下载安装版 (.exe)</strong></a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/StayOn-0.1.4-Portable-x64.zip">下载便携版 (.zip)</a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/SHA256SUMS.txt">SHA-256 校验文件</a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/tag/v0.1.4">版本说明</a>
+</p>
+
+<p align="center">
   <a href="#第一次使用">第一次使用</a> ·
   <a href="docs/BUILD.md">从源码构建</a> ·
   <a href="#常见问题">常见问题</a> ·
@@ -47,10 +54,12 @@ StayOn 本身无需账号或服务器，不主动访问外网，不传输桌面�
 
 ## 第一次使用
 
-仓库提供完整的 Windows 应用源码和构建脚本。请先按 [构建指南](docs/BUILD.md) 生成安装包或便携版。需要 Windows 10/11 x64、可用的无线网卡和已安装的 UU 远程被控端。
+需要 Windows 10/11 x64、可用的无线网卡和已安装的 UU 远程被控端。大多数人选上方的**安装版**即可。想免安装运行，请选**便携版**。GitHub 自动生成的 `Source code` 压缩包需要[自行构建](docs/BUILD.md)。
+
+当前测试版未做代码签名。下载后，在文件所在目录打开 PowerShell，运行 `Get-FileHash .\StayOn-0.1.4-*-x64.* -Algorithm SHA256 | Format-List`，与 `SHA256SUMS.txt` 中同名文件的校验值核对。若不一致，请勿运行。
 
 1. **先在电脑旁验证远控。** 用 Windows 连过主 Wi-Fi。如需备用网络，也先连接一次。打开 UU 远程并从另一台设备确认能连入。
-2. **打开 StayOn。** 安装版使用当前用户目录。便携版请保留 `build/app` 内的完整目录，双击 `StayOn.exe`。
+2. **打开 StayOn。** 安装版安装到当前用户目录。便携版请先完整解压到固定位置，双击文件夹内的 `StayOn.exe`。两种版本的设置和日志都保存在当前用户的本地应用数据目录。
 3. **选择 UU 远程。** 浏览到被控端的程序文件。对于外层 `GameViewer.exe` 启动同目录下 `bin\GameViewer.exe` 的安装结构，选择外层入口即可，守护会识别内层常驻进程。避免选择安装包、更新器或快捷方式。
 4. **点选主 Wi-Fi 和备用 Wi-Fi。** 主网络必填，备用可留空。新网络先在系统设置中连接，再回到列表刷新。
 5. **设置守护行为。** 常规检查间隔默认为 10 分钟，支持 1 至 1440 分钟。防睡眠默认开启，登录自启动和自动开启 Wi-Fi 默认关闭。
