@@ -1,6 +1,6 @@
 name: stay_on
 description: Local Windows remote access watchdog.
-version: 0.1.4+5
+version: 0.1.6+7
 publish_to: none
 environment:
   sdk: '>=3.4.0 <4.0.0'

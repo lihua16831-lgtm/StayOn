@@ -236,6 +236,7 @@ void startJob(Job &job, const W &reason, bool manual = false) {
       wifiResult = recoverWifi(net, settings.profile, settings.backup, keep,
                                cancelEvent, settings.autoWifi);
       wifiResult.poweredOn = net.poweredOn;
+      wifiResult.scanNote = net.scanNote;
       PostMessageW(window, DONE, 2, 0);
     });
   }
@@ -311,6 +312,8 @@ void finishJob(Job &job) {
     active = r.active;
     if (r.poweredOn)
       action = L"已自动开启 Wi-Fi 开关；";
+    if (!r.scanNote.empty())
+      action += r.scanNote + L"；";
     if (r.attempted)
       action += L"尝试连接 Wi-Fi；";
     ok = r.ok;
@@ -493,7 +496,16 @@ int command(int n, wchar_t **v) {
   HWND w = FindWindowW(guardClass, nullptr);
   if (op == L"scan" || op == L"list") {
     Wifi net;
-    net.read(op == L"scan");
+    if (op == L"scan") {
+      net.read(true);
+      if (net.h) {
+        auto problem = net.refresh(nullptr);
+        if (net.error.empty())
+          net.error = problem;
+      }
+    } else {
+      net.read();
+    }
     out(net.json());
     return 0;
   }

@@ -20,9 +20,9 @@ function Invoke-StayOnTest([string]$exe,[string[]]$params) {
     if ($p.ExitCode) {throw 'nonzero exit'}
 }
 Invoke-StayOnTest "$src\build\app\StayOn.exe" '--smoke-test'
-Invoke-StayOnTest "$src\dist\StayOn-0.1.4-Setup-x64.exe" '/S'
+Invoke-StayOnTest "$src\dist\StayOn-0.1.6-Setup-x64.exe" '/S'
 try {
-    if (!(Test-Path $lnk) -or !(Test-Path $menu) -or (Get-ItemProperty $key).DisplayVersion -ne '0.1.4') {throw 'registration'}
+    if (!(Test-Path $lnk) -or !(Test-Path $menu) -or (Get-ItemProperty $key).DisplayVersion -ne '0.1.6') {throw 'registration'}
     $count=0
     foreach ($file in Get-ChildItem "$src\build\app" -File -Recurse -Force) {
         $target=$inst+$file.FullName.Substring("$src\build\app".Length)

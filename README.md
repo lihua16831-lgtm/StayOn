@@ -6,14 +6,14 @@
 
 <p align="center">
   让远程电脑在 Wi-Fi 断开、UU 远程退出后，自己尝试恢复。<br>
-  Windows x64 · 0.1.4 测试版 · Flutter + C++ · MIT
+  Windows x64 · 0.1.6 测试版 · Flutter + C++ · MIT
 </p>
 
 <p align="center">
-  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/StayOn-0.1.4-Setup-x64.exe"><strong>下载安装版 (.exe)</strong></a> ·
-  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/StayOn-0.1.4-Portable-x64.zip">下载便携版 (.zip)</a> ·
-  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.4/SHA256SUMS.txt">SHA-256 校验文件</a> ·
-  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/tag/v0.1.4">版本说明</a>
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.6/StayOn-0.1.6-Setup-x64.exe"><strong>下载安装版 (.exe)</strong></a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.6/StayOn-0.1.6-Portable-x64.zip">下载便携版 (.zip)</a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/download/v0.1.6/SHA256SUMS.txt">SHA-256 校验文件</a> ·
+  <a href="https://github.com/lihua16831-lgtm/StayOn/releases/tag/v0.1.6">版本说明</a>
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ StayOn 本身无需账号或服务器，不主动访问外网，不传输桌面�
 
 1. 路由器断电。收到无线断开通知后，StayOn 合并短时间内的重复事件，通常不必等满 10 分钟就会检查。
 2. 主网络不在范围内。如果备用网络可用，StayOn 尝试连接它。此时即使 UU 也退出了，进程检查仍可独立执行。
-3. 主网络重新出现。下一轮常规网络检查优先尝试主网络。需要提前检查时，可以从托盘选择「立即检查」。
+3. 主网络重新出现。下一轮常规网络检查优先尝试主网络。需要提前检查时，可以从托盘选择「立即检查」。从 0.1.6 起，这两种检查都会在需要回切时主动扫描，最多等待 8 秒获取扫描通知。若扫描失败，保持已有的备用连接。
 4. 如果两个网络都不可用，网络恢复会按 **10 秒、30 秒、2 分钟、5 分钟、10 分钟** 的间隔逐步重试。达到上限后维持 10 分钟，成功后恢复常规周期。
 
 > 连接上 Wi-Fi 只代表无线关联成功。路由器上游断网、网页认证到期或 UU 账号离线时，StayOn 可能仍显示 Wi-Fi 已连接、进程运行中。它不会探测公网、提交认证信息或替你登录。
@@ -56,7 +56,7 @@ StayOn 本身无需账号或服务器，不主动访问外网，不传输桌面�
 
 需要 Windows 10/11 x64、可用的无线网卡和已安装的 UU 远程被控端。大多数人选上方的**安装版**即可。想免安装运行，请选**便携版**。GitHub 自动生成的 `Source code` 压缩包需要[自行构建](docs/BUILD.md)。
 
-当前测试版未做代码签名。下载后，在文件所在目录打开 PowerShell，运行 `Get-FileHash .\StayOn-0.1.4-*-x64.* -Algorithm SHA256 | Format-List`，与 `SHA256SUMS.txt` 中同名文件的校验值核对。若不一致，请勿运行。
+当前测试版未做代码签名。下载后，在文件所在目录打开 PowerShell，运行 `Get-FileHash .\StayOn-0.1.6-*-x64.* -Algorithm SHA256 | Format-List`，与 `SHA256SUMS.txt` 中同名文件的校验值核对。若不一致，请勿运行。
 
 1. **先在电脑旁验证远控。** 用 Windows 连过主 Wi-Fi。如需备用网络，也先连接一次。打开 UU 远程并从另一台设备确认能连入。
 2. **打开 StayOn。** 安装版安装到当前用户目录。便携版请先完整解压到固定位置，双击文件夹内的 `StayOn.exe`。两种版本的设置和日志都保存在当前用户的本地应用数据目录。
@@ -71,7 +71,8 @@ StayOn 本身无需账号或服务器，不主动访问外网，不传输桌面�
 
 | 操作 | 效果 |
 | --- | --- |
-| 关闭设置窗口，或守护期间最小化 | 释放 Flutter 界面，仅保留原生后台 |
+| 最小化（0.1.5 起） | 设置窗口留在任务栏，保留未保存的编辑。0.1.4 守护期间最小化会关闭界面 |
+| 关闭设置窗口 | 释放 Flutter 界面，已启动的守护继续在托盘运行 |
 | 双击托盘图标 | 重新打开设置和状态页 |
 | 立即检查 | 直接复查 UU 与网络，不用等下一次定时重试 |
 | 暂停守护 | 暂停自动处理，释放防睡眠请求。适合主动退出 UU 或暂时断网 |

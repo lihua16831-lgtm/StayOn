@@ -2,6 +2,7 @@
 #include "common.h"
 #include "restore.h"
 #include "radio.h"
+#include "scan.h"
 #include <wlanapi.h>
 struct Network {
   W name, profile;
@@ -12,7 +13,7 @@ struct Network {
 struct Wifi {
   HANDLE h = nullptr;
   std::vector<Network> list;
-  W error, active;
+  W error, active, scanNote;
   GUID idleAdapter{};
   bool singleIdle = false, poweredOn = false;
   ~Wifi() {
@@ -28,7 +29,7 @@ struct Wifi {
                 ? L"无法读取 Wi-Fi，请检查 Windows 定位权限"
                 : L"Wi-Fi 读取失败 · " + to_wstring(e);
   }
-  void read(bool refresh, bool currentOnly = false) {
+  void read(bool currentOnly = false) {
     singleIdle = false;
     list.clear();
     active.clear();
@@ -45,12 +46,6 @@ struct Wifi {
     }
     if (!all->dwNumberOfItems)
       error = L"未找到无线网卡";
-    if (refresh) {
-      for (DWORD i = 0; i < all->dwNumberOfItems; ++i)
-        WlanScan(h, &all->InterfaceInfo[i].InterfaceGuid, nullptr, nullptr,
-                 nullptr);
-      Sleep(1700);
-    }
     for (DWORD i = 0; i < all->dwNumberOfItems; ++i) {
       auto &it = all->InterfaceInfo[i];
       auto id = it.InterfaceGuid;
@@ -136,6 +131,33 @@ struct Wifi {
       return a.quality > b.quality;
     });
   }
+  W refresh(HANDLE cancel) {
+    WifiScan scan;
+    WLAN_INTERFACE_INFO_LIST *all = nullptr;
+    DWORD rc = WlanEnumInterfaces(h, nullptr, &all);
+    if (!rc) {
+      rc = scan.run(*all, cancel);
+      WlanFreeMemory(all);
+    }
+    if (rc == ERROR_CANCELLED)
+      return L"已取消";
+    // Association may have changed while the driver was scanning.
+    read();
+    if (rc) {
+      if (rc == ERROR_ACCESS_DENIED)
+        scanNote = L"扫描被拒绝，请检查 Windows 定位权限";
+      else if (rc == ERROR_TIMEOUT)
+        scanNote = L"Wi-Fi 扫描超时";
+      else
+        scanNote = L"Wi-Fi 扫描失败 · " + to_wstring(rc);
+      return scanNote;
+    }
+    scanNote = L"已主动扫描";
+    for (auto &n : list)
+      if (!n.connected && !scan.refreshed(n.id))
+        n.visible = false;
+    return {};
+  }
   void prepareRadio(HANDLE cancel) {
     // Do not power an unrelated second adapter or touch an active connection.
     if (!singleIdle || !active.empty())
@@ -147,14 +169,13 @@ struct Wifi {
     }
     if (!poweredOn)
       return;
-    // Allow Windows to reassociate and refresh scan results before WlanConnect.
-    WlanScan(h, &idleAdapter, nullptr, nullptr, nullptr);
+    // Allow automatic reassociation first. Recovery scans once if still needed.
     for (int i = 0; i < 10; ++i) {
       if (WaitForSingleObject(cancel, 450) != WAIT_TIMEOUT) {
         error = L"已取消";
         return;
       }
-      read(false, true);
+      read(true);
       if (!active.empty())
         break;
     }
@@ -210,7 +231,7 @@ struct Wifi {
         for (int k = 0; k < 12; ++k) {
           if (WaitForSingleObject(cancel, 1000) == WAIT_OBJECT_0)
             return L"已暂停";
-          read(false, true);
+          read(true);
           if (ok(p))
             return L"已恢复 · " + connectedName(p);
         }

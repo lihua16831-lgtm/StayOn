@@ -88,18 +88,27 @@ def test():
     until(ready)
     log('new guard PID; recovery OK')
     require('异常退出后已重新启动' in (data/'events.log').read_text('utf8'))
+    user.PostMessageW(c.c_void_p(window()),0x8001,1,0x203)
+    until(lambda:window('Settings'))
+    hwnd=c.c_void_p(window('Settings'))
+    until(lambda:user.IsWindowVisible(hwnd))
     for i in range(20):
+        user.PostMessageW(hwnd,0x112,0xF020,0)  # SC_MINIMIZE
+        until(lambda:user.IsIconic(hwnd))
+        time.sleep(.25)
+        require(window('Settings')==hwnd.value and user.IsWindowVisible(hwnd))
         if i==0:
             user.PostMessageW(c.c_void_p(window()),0x8001,1,0x203)
+        elif i==1:
+            Popen([app/'StayOn.exe']).wait(timeout=5)
         else:
-            Popen([app/'StayOn.exe'])
-        until(lambda:window('Settings'))
-        time.sleep(.85)
-        user.ShowWindowAsync(c.c_void_p(window('Settings')),6)
-        until(lambda:not window('Settings'))
-        time.sleep(.3)
-    log('tray double-click message and 20 minimize cycles OK')
+            user.PostMessageW(hwnd,0x112,0xF120,0)  # SC_RESTORE
+        until(lambda:not user.IsIconic(hwnd))
+        require(window('Settings')==hwnd.value and user.IsWindowVisible(hwnd))
+    close_ui()
     until(lambda:not window('Settings'))
+    require(window())
+    log('tray open, 20 minimize/restore cycles and close to tray OK')
     log('collecting metrics')
     time.sleep(45)
     log('normal quit')

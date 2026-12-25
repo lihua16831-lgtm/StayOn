@@ -1,8 +1,8 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "StayOn 0.1.4"
-OutFile "..\dist\StayOn-0.1.4-Setup-x64.exe"
+Name "StayOn 0.1.6"
+OutFile "..\dist\StayOn-0.1.6-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\StayOn"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -37,7 +37,7 @@ Section
  CreateShortcut "$DESKTOP\StayOn.lnk" "$INSTDIR\StayOn.exe"
  CreateShortcut "$SMPROGRAMS\StayOn.lnk" "$INSTDIR\StayOn.exe"
  WriteRegStr HKCU "${REG}" "DisplayName" "StayOn"
- WriteRegStr HKCU "${REG}" "DisplayVersion" "0.1.4"
+ WriteRegStr HKCU "${REG}" "DisplayVersion" "0.1.6"
  WriteRegStr HKCU "${REG}" "DisplayIcon" "$INSTDIR\StayOn.exe"
  WriteRegStr HKCU "${REG}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

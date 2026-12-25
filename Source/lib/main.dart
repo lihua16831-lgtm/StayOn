@@ -69,7 +69,7 @@ class Home extends StatefulWidget {
   State<Home> createState() => _Home();
 }
 
-class _Home extends State<Home> {
+class _Home extends State<Home> with WidgetsBindingObserver {
   final interval = TextEditingController(text: '10');
   Map status = {};
   String lastSnapshot = "";
@@ -100,11 +100,13 @@ class _Home extends State<Home> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     init();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
     interval.dispose();
     super.dispose();
@@ -131,7 +133,22 @@ class _Home extends State<Home> {
     }
     if (!mounted) return;
     setState(() => loading = false);
-    timer = Timer.periodic(const Duration(seconds: 4), (_) => refresh());
+    syncPolling(WidgetsBinding.instance.lifecycleState, initial: true);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    syncPolling(state);
+  }
+
+  void syncPolling(AppLifecycleState? state, {bool initial = false}) {
+    if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+      timer?.cancel();
+      timer = null;
+    } else if (!loading && timer == null) {
+      timer = Timer.periodic(const Duration(seconds: 4), (_) => refresh());
+      if (!initial) unawaited(refresh());
+    }
   }
 
   Future<void> refresh() async {
@@ -636,7 +653,7 @@ class _Home extends State<Home> {
                             const SizedBox(width: 12),
                             Text('StayOn', style: txt(23, ink, bold)),
                             const SizedBox(width: 12),
-                            Text('v0.1.4', style: txt(12, muted)),
+                            Text('v0.1.6', style: txt(12, muted)),
                             const Spacer(),
                             TextButton.icon(
                               onPressed: logs,
@@ -681,7 +698,7 @@ class _Home extends State<Home> {
                                     : dirty
                                         ? '有未保存的更改'
                                         : live
-                                            ? '关闭窗口后，守护仍在系统托盘运行。'
+                                            ? '最小化到任务栏，关闭窗口后守护留在托盘。'
                                             : '配置保存在本机，助手不主动访问外网。',
                                 style: txt(
                                   13,

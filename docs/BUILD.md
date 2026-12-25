@@ -34,7 +34,7 @@ tools\build-windows.cmd
 | 产物 | 说明 |
 | --- | --- |
 | `Source/build/app/` | 整个目录构成便携版。界面入口为 `StayOn.exe` |
-| `Source/dist/StayOn-0.1.4-Setup-x64.exe` | 仅当前用户安装包，默认安装到 `%LOCALAPPDATA%\Programs\StayOn` |
+| `Source/dist/StayOn-0.1.6-Setup-x64.exe` | 仅当前用户安装包，默认安装到 `%LOCALAPPDATA%\Programs\StayOn` |
 
 构建脚本将 Flutter 资源和 AOT 快照与 Windows Release 引擎一同打包。`data/app.so` 是应用快照，不能单独替换为其他引擎版本生成的文件。请保留随应用生成的运行库和许可文件。脚本不会对可执行文件进行数字签名。
 
@@ -59,7 +59,7 @@ tests\build.cmd
 - `python tests/windows.py` 使用临时进程和虚构网络配置，创建与移除测试任务，测试退出监听、托盘、暂停恢复和异常重启。
 - `python tests/supervisor.py` 会依次结束测试版恢复进程和守护进程，检查接管行为。两项 Python 测试都可能在 `build/tests` 中留下本地记录。
 - `.\tests\installer.ps1` 静默安装并卸载本次构建，检查文件、快捷方式、卸载项与 Flutter 首帧。仅在没有已有安装时使用。
-- `build\tests\probe.exe` 需要传入正在运行的 UU 入口路径，并已连接保存过的 Wi-Fi。该探针只读检查进程识别和当前关联。
+- `build\tests\probe.exe` 需要传入正在运行的 UU 入口路径，并已连接保存过的 Wi-Fi。该探针检查进程识别和当前关联，并请求一次真实扫描。测试中的连接操作已替换为空实现，不会主动切网。
 
 ### 测量后台资源
 

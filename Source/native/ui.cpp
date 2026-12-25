@@ -16,10 +16,9 @@ LRESULT CALLBACK app(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
     return 0;
   }
   case WM_SIZE:
-    if (wp == SIZE_MINIMIZED && FindWindowW(guardClass, nullptr)) {
-      PostMessageW(w, WM_CLOSE, 0, 0);
+    // Keep the settings window on the taskbar and its last nonzero surface.
+    if (wp == SIZE_MINIMIZED)
       return 0;
-    }
     if (child)
       MoveWindow(child, 0, 0, LOWORD(lp), HIWORD(lp), TRUE);
     return 0;

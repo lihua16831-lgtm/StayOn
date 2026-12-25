@@ -12,7 +12,7 @@ int wmain(int argc, wchar_t **argv) {
   CloseHandle(proc);
   puts("UU resident path, session and SYNCHRONIZE verified");
   Wifi net;
-  net.read(false);
+  net.read();
   assert(net.error.empty());
   W current;
   for (auto &n : net.list)
@@ -24,6 +24,21 @@ int wmain(int argc, wchar_t **argv) {
   assert(primary.ok && !primary.attempted && !primary.backup);
   auto backup = recoverWifi(net, L"__StayOn_Missing_QA__", current, true, cancel);
   assert(backup.ok && backup.backup && !backup.attempted);
+  // Exercise the real driver and the handoff decision without WlanConnect.
+  struct ScanOnly : Wifi {
+    W restore(const W &, HANDLE) { return L"probe only"; }
+  } probe;
+  ResetEvent(cancel);
+  auto begin = GetTickCount64();
+  auto checked = recoverWifi(probe, L"__StayOn_Missing_QA__", current, false, cancel);
+  assert(checked.ok && checked.backup && !checked.attempted);
+  if (probe.scanNote != L"已主动扫描") {
+    fprintf(stderr, "Scan: %s\n", u8(probe.scanNote).c_str());
+    return 3;
+  }
+  assert(probe.scanNote == L"已主动扫描" && probe.ok(current));
+  printf("Active scan completed in %llu ms, existing association retained\n",
+         GetTickCount64()-begin);
   CloseHandle(cancel);
   puts("Current primary and retained backup verified, no WlanConnect");
   return 0;
